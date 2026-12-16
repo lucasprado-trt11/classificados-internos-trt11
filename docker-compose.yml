@@ -1,0 +1,13 @@
+services:
+  classificados:
+    build: .
+    ports:
+      - "3411:3411"
+    environment:
+      PORT: "3411"
+      BASE_URL: "http://localhost:3411"
+      DB_PATH: /data/classificados.db
+    volumes:
+      - dados:/data
+volumes:
+  dados:
