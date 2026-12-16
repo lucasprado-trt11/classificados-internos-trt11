@@ -1,0 +1,17 @@
+{
+  "name": "classificados-trt11",
+  "version": "0.1.0",
+  "description": "Protótipo (MVP) dos Classificados Internos do TRT11 — referência para acompanhamento da demanda junto à TI",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed-cli.js",
+    "test": "node --test --test-concurrency=1 --no-warnings test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
