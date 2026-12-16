@@ -6,16 +6,46 @@ Protótipo funcional do sistema descrito no [PRD](docs/PRD_Classificados_Interno
 
 ## Como executar
 
-Requisitos: **Node.js ≥ 22.13** (usa o SQLite embutido, `node:sqlite`; nenhuma dependência nativa).
+O sistema precisa de **Node.js 22.13 ou superior** (usa o SQLite embutido do Node; não há dependência nativa nem banco a instalar). A única dependência de pacote é o Express.
+
+### Opção 1 — um clique (recomendada)
+
+| Sistema | Como |
+|---|---|
+| **Windows** | Dê dois cliques em `iniciar.bat` |
+| **Linux / macOS** | `./iniciar.sh` |
+
+O lançador confere a versão do Node (no Windows, se faltar, instala o Node LTS via `winget`; feche e reabra o arquivo depois), roda `npm install` se necessário, sobe o servidor e abre o navegador em **http://localhost:3411**.
+
+### Opção 2 — manual
 
 ```bash
+node -v              # deve ser v22.13 ou superior
 npm install
 npm start            # http://localhost:3411 — cria data/classificados.db com dados fictícios na 1ª execução
-npm test             # 49 testes automatizados
-npm run seed         # recria o banco local com os dados de demonstração
 ```
 
-Variáveis de ambiente (ver [`.env.example`](.env.example)): `PORT`, `DB_PATH`, `BASE_URL`, `AUTH_MODE`, `SEED_DEMO`.
+Outros comandos: `npm test` (49 testes) · `npm run seed` (recria o banco de demonstração) · `npm run verificar` (diagnóstico do ambiente).
+
+### Opção 3 — Docker (sem instalar Node)
+
+```bash
+docker compose up --build    # http://localhost:3411 ; dados persistem no volume "dados"
+```
+
+> A configuração Docker foi escrita mas **não pôde ser testada** no ambiente de desenvolvimento do protótipo.
+
+### Solução de problemas
+
+| Sintoma | Causa provável / solução |
+|---|---|
+| `ERRO: Node.js x.y é muito antigo` | Instale o Node 22.13+ (`winget install OpenJS.NodeJS.LTS`, `brew install node@22` ou `nvm install 22`), reabra o terminal e confira com `node -v` |
+| `dependências não instaladas` | Rode `npm install` (precisa de acesso ao registro npm; atrás de proxy, configure `npm config set proxy`/`https-proxy`) |
+| `EADDRINUSE` / página de outro sistema aparece | A porta está ocupada: `PORT=4500 npm start` (PowerShell: `$env:PORT=4500; npm start`) |
+| `ERR_CONNECTION_REFUSED` | O servidor não está rodando na sua máquina; inicie com um dos comandos acima e mantenha a janela aberta |
+| Quer zerar os dados da demonstração | Pare o servidor e rode `npm run seed` |
+
+Variáveis de ambiente (ver [`.env.example`](.env.example)): `PORT` (padrão 3411), `DB_PATH`, `BASE_URL`, `AUTH_MODE`, `SEED_DEMO`, `WORKER_INTERVAL_MS`.
 
 ## Roteiro de demonstração
 
