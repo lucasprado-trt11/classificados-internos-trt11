@@ -1,8 +1,8 @@
 // Configuração por variáveis de ambiente (ver .env.example).
 export const config = {
-  port: Number(process.env.PORT || 3000),
+  port: Number(process.env.PORT || 3411),
   dbPath: process.env.DB_PATH || 'data/classificados.db',
-  baseUrl: process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`,
+  baseUrl: process.env.BASE_URL || `http://localhost:${process.env.PORT || 3411}`,
   // "demo": login por personas fictícias. Em produção, substituir por provedor institucional (SSO/LDAP/OIDC).
   authMode: process.env.AUTH_MODE || 'demo',
   seedDemo: process.env.SEED_DEMO !== '0',

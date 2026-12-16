@@ -10,7 +10,7 @@ Requisitos: **Node.js ≥ 22.13** (usa o SQLite embutido, `node:sqlite`; nenhuma
 
 ```bash
 npm install
-npm start            # http://localhost:3000 — cria data/classificados.db com dados fictícios na 1ª execução
+npm start            # http://localhost:3411 — cria data/classificados.db com dados fictícios na 1ª execução
 npm test             # 49 testes automatizados
 npm run seed         # recria o banco local com os dados de demonstração
 ```
