@@ -1,0 +1,66 @@
+# Classificados Internos do TRT11 — MVP (protótipo de referência)
+
+Protótipo funcional do sistema descrito no [PRD](docs/PRD_Classificados_Internos_TRT11.md), feito para **acompanhar a demanda junto à TI do TRT11**: mostra o comportamento esperado de cada requisito (RF01–RF22), as regras de negócio e os estados, e deixa explícito o que ainda depende de decisão institucional.
+
+> **Não é um sistema de produção.** Dados, pessoas e unidades são fictícios; a autenticação é simulada; o envio de e-mail é simulado. A plataforma, como no PRD, não autoriza movimentações, não designa funções nem concede teletrabalho.
+
+## Como executar
+
+Requisitos: **Node.js ≥ 22.13** (usa o SQLite embutido, `node:sqlite`; nenhuma dependência nativa).
+
+```bash
+npm install
+npm start            # http://localhost:3000 — cria data/classificados.db com dados fictícios na 1ª execução
+npm test             # 49 testes automatizados
+npm run seed         # recria o banco local com os dados de demonstração
+```
+
+Variáveis de ambiente (ver [`.env.example`](.env.example)): `PORT`, `DB_PATH`, `BASE_URL`, `AUTH_MODE`, `SEED_DEMO`.
+
+## Roteiro de demonstração
+
+Na tela de entrada, escolha um perfil fictício (sem senha):
+
+| Perfil | O que mostrar |
+|---|---|
+| **Maria Souza** (servidora) | Mural e filtros; anúncio com avisos de teletrabalho/FC; inscrição com ciência e protocolo; *Minhas candidaturas*; confirmar entrevista / pedir reagendamento; desistir; enviar dúvida |
+| **Ana Costa** (responsável SGPES) | *Minhas vagas*; criar vaga com prévia e validação de obrigatórios; publicar; candidatos por etapa; análise individual; propor entrevista (alerta de sobreposição); registrar resultado com fundamento; formalização → preenchimento parcial/total; encerrar/cancelar/reabrir com motivo; responder dúvidas e publicar esclarecimento impessoal |
+| **Paula Reis** (avaliadora) | Vê e comenta candidatos das vagas vinculadas; não decide resultado nem administra |
+| **Helena Barros** (gestora funcional) | Vínculos responsável–unidade, desligamento e reatribuição, tabelas (unidades/FC), auditoria, indicadores, moderação (cancelar) |
+| **Rafael Tech** (admin. técnico) | Fila de e-mails (falhas, retentativas, reenvio), parâmetros técnicos, **simulação de falha de e-mail**, auditoria |
+
+Vagas de exemplo cobrem todos os estados: aguardando início, inscrições abertas, em seleção (com entrevistas), em formalização, preenchida, cancelada e rascunho.
+
+## O que está implementado × simulado
+
+| Tema | Situação no protótipo |
+|---|---|
+| Regras de negócio, estados, permissões, auditoria, notificações, indicadores | **Implementado e testado** (ver [rastreabilidade](docs/RASTREABILIDADE.md)) |
+| Autenticação institucional (RF01) | **Simulada** (`AUTH_MODE=demo`). O restante da aplicação depende apenas do usuário da sessão; o ponto de troca é `src/routes/auth.js` e `src/auth.js` |
+| E-mail | **Simulado** (`src/notify.js`: fila assíncrona, tentativas, falhas e reenvio reais; o *driver* apenas aceita a mensagem) |
+| Banco de dados | SQLite de arquivo único, adequado para demonstração; produção exige decisão da TI |
+| Acessibilidade, desempenho, capacidade, segurança de infraestrutura | **Não homologados** — práticas básicas aplicadas, sem auditoria formal |
+
+As decisões em aberto e as premissas assumidas estão em [`docs/PENDENCIAS_TI.md`](docs/PENDENCIAS_TI.md).
+
+## Estrutura
+
+```
+src/            API (Express 5) e regras de negócio
+  routes/       vagas, candidaturas, entrevistas, dúvidas, admin, indicadores, auth
+  core.js       transições compartilhadas (desfecho geral, cancelamento de entrevistas)
+  notify.js     fila de notificações (RF14)
+  db.js         esquema SQLite, transações, auditoria imutável (triggers)
+public/         SPA em JS puro (sem build), 12 telas do PRD §14, CSP restritiva
+test/           testes automatizados (node:test) com servidor efêmero
+docs/           PRD, rastreabilidade, pendências para a TI, arquitetura
+```
+
+Detalhes técnicos: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+
+## Backup e restauração
+
+```bash
+node src/backup-cli.js backup backups/copia.db     # cópia consistente (VACUUM INTO) + verificação
+node src/backup-cli.js verificar backups/copia.db  # integridade e contagens por tabela
+```

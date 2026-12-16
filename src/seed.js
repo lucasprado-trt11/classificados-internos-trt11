@@ -164,9 +164,18 @@ export function seedDemo(db) {
   db.prepare('INSERT INTO duvidas (vaga_id, usuario_id, pergunta, criada_em) VALUES (?,?,?,?)').run(v1, us.maria, 'Há exigência de curso específico?', h(-3));
 
   // Notificações de exemplo (a fila as envia de forma simulada).
+  const protocolo = (cid) => db.prepare('SELECT protocolo FROM candidaturas WHERE id = ?').get(cid).protocolo;
   notificar(db, {
-    evento: 'inscricao', usuarioId: us.maria, vagaId: v1, assunto: 'Inscrição recebida (exemplo)',
-    texto: 'Sua inscrição foi registrada (mensagem de exemplo do seed).', caminho: '/candidaturas', chave: 'seed:1',
+    evento: 'inscricao', usuarioId: us.maria, vagaId: v4, candidaturaId: c41, assunto: `Inscrição recebida — ${protocolo(c41)}`,
+    texto: 'Sua inscrição na oportunidade "Assistente de atendimento ao servidor" foi registrada.', caminho: `/candidaturas/${c41}`, chave: 'seed:c41:inscricao',
+  });
+  notificar(db, {
+    evento: 'entrevista_proposta', usuarioId: us.maria, vagaId: v4, candidaturaId: c41, assunto: `Entrevista proposta — ${protocolo(c41)}`,
+    texto: 'Entrevista (remota) proposta; acesse o sistema para confirmar ou solicitar reagendamento.', caminho: `/candidaturas/${c41}`, chave: 'seed:c41:entrevista',
+  });
+  notificar(db, {
+    evento: 'entrevista_proposta', usuarioId: us.joao, vagaId: v4, candidaturaId: c42, assunto: `Entrevista proposta — ${protocolo(c42)}`,
+    texto: 'Entrevista (remota) proposta; acesse o sistema para confirmar ou solicitar reagendamento.', caminho: `/candidaturas/${c42}`, chave: 'seed:c42:entrevista',
   });
   audit(db, { nome: 'sistema' }, 'seed.carga_demo', 'sistema', null, { observacao: 'Dados fictícios de demonstração' });
 }

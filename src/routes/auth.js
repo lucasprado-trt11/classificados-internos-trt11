@@ -58,6 +58,10 @@ export default function authRouter(ctx) {
     res.json({
       unidades: db.prepare('SELECT id, sigla, nome FROM unidades WHERE ativa = 1 ORDER BY sigla').all(),
       fc_niveis: db.prepare('SELECT id, codigo, descricao FROM fc_niveis WHERE ativo = 1 ORDER BY codigo').all(),
+      responsaveis_por_unidade: db.prepare(
+        `SELECT ur.unidade_id, u.id, u.nome FROM unidade_responsaveis ur JOIN usuarios u ON u.id = ur.usuario_id
+         WHERE u.ativo = 1 ORDER BY u.nome`,
+      ).all().reduce((acc, x) => { (acc[x.unidade_id] ||= []).push({ id: x.id, nome: x.nome }); return acc; }, {}),
       rotulos: { vaga: VAGA_SITUACOES, candidatura: CANDIDATURA_STATUS, entrevista: ENTREVISTA_STATUS },
       fuso: config.fusoPadrao,
     });
